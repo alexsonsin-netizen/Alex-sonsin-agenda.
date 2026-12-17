@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Alex Sonsin — Quiroprata · Gestão de Consultas</title>
+<style>
+:root {
+--bg-950: #060a14;
+--bg-900: #0b1121;
+--bg-800: #111b33;
+--bg-700: #192647;
+--border: rgba(148, 163, 184, 0.16);
+--border-strong: rgba(148, 163, 184, 0.28);
+--text: #f1f5f9;
+--muted: #94a3b8;
+--accent: #2563eb;
+--accent-hover: #1d4ed8;
+--accent-soft: rgba(37, 99, 235, 0.18);
+--paid-bg: rgba(16, 185, 129, 0.16);
+--paid-border: rgba(16, 185, 129, 0.45);
+--paid-text: #6ee7b7;
+--pending-bg: rgba(245, 158, 11, 0.16);
+--pending-border: rgba(245, 158, 11, 0.45);
+--pending-text: #fcd34d;
+--danger: #ef4444;
+--radius: 12px;
+--radius-sm: 8px;
+--slot-h: 44px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+background: radial-gradient(circle at top, #0f1c38 0%, var(--bg-950) 58%);
+color: var(--text);
+min-height: 100vh;
+padding: 14px;
+line-height: 1.4;
+}
+
+.app {
+max-width: 1120px;
+margin: 0 auto;
+background: rgba(11, 17, 33, 0.92);
+border: 1px solid var(--border);
+border-radius: 16px;
+padding: 16px;
+box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.topbar {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+padding-bottom: 14px;
+border-bottom: 1px solid var(--border);
+}
+
+.brand-title {
+font-size: 1.15rem;
+font-weight: 800;
+letter-spacing: 0.04em;
+display: flex;
+align-items: center;
+gap: 8px;
+flex-wrap: wrap;
+}
+
+.badge-sync {
+font-size: 0.72rem;
+font-weight: 600;
+padding: 3px 8px;
+border-radius: 999px;
+background: var(--accent-soft);
+color: #93c5fd;
+border: 1px solid rgba(59, 130, 246, 0.35);
+cursor: pointer;
+}
+
+.badge-sync.online {
+background: var(--paid-bg);
+color: var(--paid-text);
+border-color: var(--paid-border);
+}
+
+.brand-sub {
+font-size: 0.76rem;
+letter-spacing: 0.08em;
+color: var(--muted);
+text-transform: uppercase;
+margin-top: 2px;
+}
+
+.topbar-actions {
+display: flex;
+align-items: center;
+gap: 8px;
+flex-wrap: wrap;
+}
+
+.pill-cash {
+background: var(--bg-800);
+border: 1px solid var(--border-strong);
+color: var(--paid-text);
+padding: 8px 12px;
+border-radius: var(--radius-sm);
+font-size: 0.85rem;
+font-weight: 700;
+}
+
+button {
+font-family: inherit;
+cursor: pointer;
+border: 1px solid var(--border-strong);
+background: var(--bg-800);
+color: var(--text);
+padding: 8px 13px;
+border-radius: var(--radius-sm);
+font-size: 0.85rem;
+font-weight: 600;
+transition: all 0.15s ease;
+}
+
+button:hover { background: var(--bg-700); }
+
+button.primary {
+background: var(--accent);
+border-color: var(--accent);
+color: #fff;
+}
+
+button.primary:hover { background: var(--accent-hover); }
+
+button.danger {
+background: rgba(239, 68, 68, 0.14);
+border-color: rgba(239, 68, 68, 0.4);
+color: #fca5a5;
+}
+
+.controls-row {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+margin-top: 14px;
+}
+
+.week-nav {
+display: flex;
+align-items: center;
+gap: 8px;
+flex-wrap: wrap;
+}
+
+.week-label {
+background: var(--bg-800);
+border: 1px solid var(--border);
+padding: 8px 14px;
+border-radius: var(--radius-sm);
+font-weight: 700;
+font-size: 0.9rem;
+min-width: 140px;
+text-align: center;
+}
+
+.tabs {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 8px;
+margin-top: 14px;
+}
+
+.tab-btn {
+padding: 10px;
+text-align: center;
+background: var(--bg-800);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+font-weight: 700;
+color: var(--muted);
+}
+
+.tab-btn.active {
+background: var(--accent);
+border-color: var(--accent);
+color: #fff;
+}
+
+.stats {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 10px;
+margin-top: 14px;
+}
+
+.stat-card {
+background: var(--bg-800);
+border: 1px solid var(--border);
+border-radius: var(--radius);
+padding: 12px 14px;
+}
+
+.stat-label { font-size: 0.78rem; color: var(--muted); }
+.stat-val { font-size: 1.25rem; font-weight: 800; margin-top: 4px; }
+.stat-val.green { color: var(--paid-text); }
+
+.calendar-wrap {
+margin-top: 14px;
+background: var(--bg-900);
+border: 1px solid var(--border);
+border-radius: var(--radius);
+overflow-x: auto;
+}
+
+.calendar-header-bar {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 10px 14px;
+border-bottom: 1px solid var(--border);
+font-size: 0.82rem;
+color: var(--muted);
+gap: 8px;
+flex-wrap: wrap;
+}
+
+.grid-table {
+width: 100%;
+min-width: 680px;
+border-collapse: collapse;
+}
+
+.grid-table th {
+background: var(--bg-800);
+border-bottom: 1px solid var(--border-strong);
+border-right: 1px solid var(--border);
+padding: 8px 6px;
+font-size: 0.78rem;
+font-weight: 700;
+color: var(--muted);
+text-align: center;
+}
+
+.grid-table th .day-num {
+display: block;
+font-size: 0.72rem;
+color: var(--text);
+margin-top: 2px;
+}
+
+.grid-table td.time-col {
+width: 64px;
+text-align: center;
+font-size: 0.78rem;
+font-weight: 600;
+color: var(--muted);
+background: rgba(17, 27, 51, 0.55);
+border-right: 1px solid var(--border);
+border-bottom: 1px solid var(--border);
+height: var(--slot-h);
+}
+
+.grid-table td.slot {
+border-right: 1px solid var(--border);
+border-bottom: 1px solid var(--border);
+height: var(--slot-h);
+padding: 2px;
+cursor: pointer;
+vertical-align: middle;
+transition: background 0.12s;
+}
+
+.grid-table td.slot:hover {
+background: rgba(37, 99, 235, 0.1);
+}
+
+.appt-chip {
+width: 100%;
+height: 100%;
+border-radius: 6px;
+padding: 3px 6px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+font-size: 0.74rem;
+line-height: 1.15;
+overflow: hidden;
+}
+
+.appt-chip.paid {
+background: var(--paid-bg);
+border: 1px solid var(--paid-border);
+color: var(--paid-text);
+}
+
+.appt-chip.pending {
+background: var(--pending-bg);
+border: 1px solid var(--pending-border);
+color: var(--pending-text);
+}
+
+.appt-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.appt-meta { font-size: 0.68rem; opacity: 0.92; }
+
+.panel {
+margin-top: 14px;
+background: var(--bg-800);
+border: 1px solid var(--border);
+border-radius: var(--radius);
+padding: 14px;
+}
+
+.search-input, input, select, textarea {
+width: 100%;
+background: var(--bg-950);
+border: 1px solid var(--border-strong);
+color: var(--text);
+border-radius: var(--radius-sm);
+padding: 9px 11px;
+font-family: inherit;
+font-size: 0.9rem;
+}
+
+textarea { min-height: 90px; resize: vertical; }
+
+.patient-list, .tx-list {
+margin-top: 12px;
+display: grid;
+gap: 10px;
+}
+
+.patient-card, .tx-row {
+background: var(--bg-900);
+border: 1px solid var(--border);
+border-radius: var(--radius-sm);
+padding: 12px;
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+align-items: center;
+gap: 10px;
+}
+
+.patient-notes-box {
+width: 100%;
+margin-top: 6px;
+padding-top: 8px;
+border-top: 1px dashed var(--border);
+font-size: 0.82rem;
+color: var(--muted);
+white-space: pre-line;
+}
+
+.modal-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(2, 6, 23, 0.78);
+display: none;
+align-items: center;
+justify-content: center;
+padding: 14px;
+z-index: 50;
+}
+
+.modal-backdrop.open { display: flex; }
+
+.modal {
+width: 100%;
+max-width: 480px;
+background: var(--bg-900);
+border: 1px solid var(--border-strong);
+border-radius: 14px;
+padding: 18px;
+max-height: 92vh;
+overflow-y: auto;
+}
+
+.modal h3 { margin-bottom: 12px; font-size: 1.05rem; }
+
+.field { margin-bottom: 11px; }
+.field label {
+display: block;
+font-size: 0.78rem;
+color: var(--muted);
+margin-bottom: 4px;
+}
+
+.field-row {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 10px;
+}
+
+.modal-actions {
+display: flex;
+justify-content: space-between;
+gap: 8px;
+margin-top: 14px;
+flex-wrap: wrap;
+}
+
+.hidden { display: none !important; }
+
+@media (max-width: 640px) {
+.stats { grid-template-columns: 1fr; }
+.field-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+<div>
+<div class="brand-title">
+<span>ALEX SONSIN</span>
+<span class="badge-sync" id="syncBadge" title="Configuração Firebase">☁️ A ligar...</span>
+</div>
+<div class="brand-sub">Quiroprata · Gestão de Consultas</div>
+</div>
+<div class="topbar-actions">
+<div class="pill-cash" id="topCash">€ 0,00</div>
+<button class="primary" id="btnOpenNew">+ Marcar</button>
+</div>
+</header>
+
+<div class="controls-row">
+<div class="week-nav">
+<button id="prevWeek"><</button>
+<div class="week-label" id="currentDateLabel">--/--/----</div>
+<button id="nextWeek">></button>
+<button id="btnToday">Hoje</button>
+</div>
+<div class="week-label" id="weekRangeLabel" style="font-size:0.82rem; color:var(--muted);">Semana</div>
+</div>
+
+<div class="tabs">
+<button class="tab-btn active" data-tab="agenda">📅 Agenda</button>
+<button class="tab-btn" data-tab="pacientes">👥 Pacientes</button>
+<button class="tab-btn" data-tab="financeiro">💶 Financeiro</button>
+</div>
+
+<section class="stats">
+<div class="stat-card">
+<div class="stat-label">Consultas na Semana</div>
+<div class="stat-val" id="statCount">0</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">Recebido (€)</div>
+<div class="stat-val green" id="statPaid">0,00 €</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">Pendente (€)</div>
+<div class="stat-val" id="statPending">0,00 €</div>
+</div>
+</section>
+
+<section id="view-agenda" class="calendar-wrap">
+<div class="calendar-header-bar">
+<span><strong>Intervalos de 45 min</strong> · Seg a Sáb</span>
+<span>Toque num espaço livre para marcar ou num paciente para editar/anotar</span>
+</div>
+<table class="grid-table" id="calendarTable"></table>
+</section>
+
+<section id="view-pacientes" class="panel hidden">
+<input type="search" class="search-input" id="patientSearch" placeholder="Pesquisar paciente por nome ou anotação..." />
+<div class="patient-list" id="patientList"></div>
+</section>
+
+<section id="view-financeiro" class="panel hidden">
+<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+<strong>Movimentos da Semana</strong>
+<button id="btnExportJson">Exportar backup (.json)</button>
+</div>
+<div class="tx-list" id="txList"></div>
+</section>
+</div>
+
+<!-- MODAL CONSULTA E ANOTAÇÕES -->
+<div class="modal-backdrop" id="apptModal">
+<div class="modal">
+<h3 id="modalTitle">Marcar Consulta</h3>
+<form id="apptForm">
+<input type="hidden" id="apptId" />
+<div class="field">
+<label for="apptPatient">Nome do Paciente *</label>
+<input type="text" id="apptPatient" list="patientDatalist" required placeholder="Ex.: Ana Silva" />
+<datalist id="patientDatalist"></datalist>
+</div>
+<div class="field-row">
+<div class="field">
+<label for="apptDate">Data *</label>
+<input type="date" id="apptDate" required />
+</div>
+<div class="field">
+<label for="apptTime">Horário (45m) *</label>
+<select id="apptTime" required></select>
+</div>
+</div>
+<div class="field-row">
+<div class="field">
+<label for="apptValue">Valor da Consulta (€) *</label>
+<input type="number" id="apptValue" step="0.5" min="0" value="45" required />
+</div>
+<div class="field">
+<label for="apptStatus">Pagamento</label>
+<select id="apptStatus">
+<option value="paid">Pago ✓</option>
+<option value="pending">Pendente •</option>
+</select>
+</div>
+</div>
+<div class="field">
+<label for="apptNotes">Bloquinho de Anotações da Consulta</label>
+<textarea id="apptNotes" placeholder="Queixa principal, avaliação, ajustes realizados, retorno..."></textarea>
+</div>
+<div class="modal-actions">
+<button type="button" class="danger hidden" id="btnDeleteAppt">Excluir</button>
+<div style="display:flex; gap:8px; margin-left:auto;">
+<button type="button" id="btnCancelModal">Cancelar</button>
+<button type="submit" class="primary">Guardar</button>
+</div>
+</div>
+</form>
+</div>
+</div>
+
+<!-- MODAL STATUS / CÓDIGO DA CLÍNICA -->
+<div class="modal-backdrop" id="syncModal">
+<div class="modal">
+<h3>☁️ Sincronização Firebase (Samsung + iPhone)</h3>
+<p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+Projeto <code>alex-agenda</code> ligado ao Firestore. Use o mesmo <strong>Código da Clínica</strong> no Samsung e no iPhone para verem exatamente os mesmos dados em tempo real.
+</p>
+<div class="field">
+<label for="fbDocCode">Código da Clínica (mesmo nos 2 aparelhos)</label>
+<input type="text" id="fbDocCode" value="alex-sonsin-clinica" />
+</div>
+<div class="modal-actions">
+<button type="button" id="btnCloseSync">Fechar</button>
+<button type="button" class="primary" id="btnSaveSync">Aplicar Código</button>
+</div>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import {
+getFirestore, doc, setDoc, onSnapshot
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyCowoQvLXcOrqkYDFXCcsr9NJ7MXJwKyK0",
+authDomain: "alex-agenda.firebaseapp.com",
+projectId: "alex-agenda",
+storageBucket: "alex-agenda.firebasestorage.app",
+messagingSenderId: "855444409224",
+appId: "1:855444409224:web:0eeaba24828835d6b5883d",
+measurementId: "G-1DPZDFN9LB"
+};
+
+const STORAGE_KEY = "alex_sonsin_quiroprata_v1";
+const DOC_CODE_KEY = "alex_sonsin_doc_code_v1";
+
+const TIMES = [
+"08:00", "08:45", "09:30", "10:15", "11:00", "11:45",
+"12:30", "13:15", "14:00", "14:45", "15:30", "16:15",
+"17:00", "17:45", "18:30", "19:15"
+ ];
+
+const DAY_NAMES = ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
+
+function toIsoDate(d) {
+const y = d.getFullYear();
+const m = String(d.getMonth() + 1).padStart(2, "0");
+const day = String(d.getDate()).padStart(2, "0");
+return ${y}-${m}-${day}`;
+}
+
+function formatPtDate(iso) {
+const [y, m, d] = iso.split("-");
+return ``${d}/{y}`;
+}
+
+function formatShortDay(iso) {
+const [, m, d] = iso.split("-");
+return ${d}/${m};
+}
+
+function formatEur(val) {
+return Number(val || 0).toLocaleString("pt-PT", {
+minimumFractionDigits: 2,
+maximumFractionDigits: 2
+}) + " €";
+}
+
+function getMonday(date) {
+const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+const day = d.getDay();
+const diff = day === 0 ? -6 : 1 - day;
+d.setDate(d.getDate() + diff);
+return d;
+}
+
+function loadLocalAppointments() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (raw) return JSON.parse(raw);
+} catch (e) {}
+const mon = getMonday(new Date());
+const tue = new Date(mon); tue.setDate(mon.getDate() + 1);
+const thu = new Date(mon); thu.setDate(mon.getDate() + 3);
+return [
+{
+id: "seed-1",
+patient: "Ana",
+date: toIsoDate(tue),
+time: "09:30",
+value: 45,
+status: "paid",
+notes: "Dor lombar leve; mobilização lombar e orientações posturais."
+},
+{
+id: "seed-2",
+patient: "Carlos",
+date: toIsoDate(thu),
+time: "11:00",
+value: 50,
+status: "pending",
+notes: "Tensão cervical após longas horas ao volante."
+}
+ ];
+}
+
+let state = {
+monday: getMonday(new Date()),
+appointments: loadLocalAppointments(),
+activeTab: "agenda",
+docRef: null,
+unsubscribe: null
+};
+
+async function persistAppointments() {
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
+if (state.docRef) {
+try {
+await setDoc(state.docRef, {
+appointments: state.appointments,
+updatedAt: Date.now()
+}, { merge: true });
+} catch (err) {
+console.warn("Erro ao gravar no Firestore:", err);
+}
+}
+}
+
+function initCloudSync() {
+if (state.unsubscribe) {
+state.unsubscribe();
+state.unsubscribe = null;
+}
+const badge = document.getElementById("syncBadge");
+try {
+const app = initializeApp(firebaseConfig, "alex-sonsin-quiroprata");
+const db = getFirestore(app);
+const docId = (localStorage.getItem(DOC_CODE_KEY) || "alex-sonsin-clinica").trim() || "alex-sonsin-clinica";
+const docRef = doc(db, "clinics", docId);
+state.docRef = docRef;
+
+state.unsubscribe = onSnapshot(docRef, (snap) => {
+badge.textContent = "☁️ Nuvem ativa";
+badge.classList.add("online");
+if (snap.exists()) {
+const data = snap.data();
+if (Array.isArray(data.appointments)) {
+state.appointments = data.appointments;
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
+render();
+}
+} else {
+persistAppointments();
+}
+}, (err) => {
+console.warn("Firestore snapshot error:", err);
+badge.textContent = "☁️ Ativar Firestore";
+badge.classList.remove("online");
+});
+} catch (e) {
+console.warn("Erro ao iniciar Firebase:", e);
+badge.textContent = "☁️ Modo local";
+badge.classList.remove("online");
+}
+}
+
+function getWeekDates() {
+return DAY_NAMES.map((name, idx) => {
+const d = new Date(state.monday);
+d.setDate(state.monday.getDate() + idx);
+return { name, iso: toIsoDate(d), short: formatShortDay(toIsoDate(d)) };
+});
+}
+
+function render() {
+const weekDates = getWeekDates();
+const weekSet = new Set(weekDates.map(w => w.iso));
+const weekAppts = state.appointments.filter(a => weekSet.has(a.date));
+
+const todayIso = toIsoDate(new Date());
+document.getElementById("currentDateLabel").textContent = formatPtDate(todayIso);
+document.getElementById("weekRangeLabel").textContent =
+Semana ${weekDates[0].short} – ${weekDates[5].short};
+
+const paidSum = weekAppts
+.filter(a => a.status === "paid")
+.reduce((acc, a) => acc + Number(a.value || 0), 0);
+
+const pendingSum = weekAppts
+.filter(a => a.status !== "paid")
+.reduce((acc, a) => acc + Number(a.value || 0), 0);
+
+document.getElementById("statCount").textContent = String(weekAppts.length);
+document.getElementById("statPaid").textContent = formatEur(paidSum);
+document.getElementById("statPending").textContent = formatEur(pendingSum);
+document.getElementById("topCash").textContent = € ${formatEur(paidSum).replace(" €", "")}`;
+
+renderCalendar(weekDates, weekAppts);
+renderPatients();
+renderFinance(weekAppts);
+updatePatientDatalist();
+}
+
+function renderCalendar(weekDates, weekAppts) {
+const table = document.getElementById("calendarTable");
+const map = new Map();
+weekAppts.forEach(a => map.set(``${a.date}_${a.time}, a));
+
+let html = "<thead><tr><th>Hora</th>";
+weekDates.forEach(d => {
+html += <th&gt;${d.name}<span class="day-num">${d.short}&lt;/span&gt;&lt;/th>;
+});
+html += "</tr></thead><tbody>";
+
+TIMES.forEach(time => {
+html += <tr&gt;&lt;td class="time-col"&gt;${time}</td>; weekDates.forEach(d =&gt; { const appt = map.get(latex
+{d.iso}_
+
+{time}); if (appt) { const cls = appt.status === "paid" ? "paid" : "pending"; const mark = appt.status === "paid" ? "✓" : "•"; html +=
+<td class="slot" data-appt-id="{cls}">
+<span class="appt-name">{Number(appt.value)}€ {appt.notes ? " 📝" : ""}</span>
+</div>
+</td>; } else { html +=<td class="slot" data-date="{time}"></td>`;
+}
+});
+html += "</tr>";
+});
+
+html += "</tbody>";
+table.innerHTML = html;
+
+table.querySelectorAll("td.slot").forEach(cell => {
+cell.addEventListener("click", () => {
+const apptId = cell.getAttribute("data-appt-id");
+if (apptId) {
+openEditModal(apptId);
+} else {
+openNewModal(cell.getAttribute("data-date"), cell.getAttribute("data-time"));
+}
+});
+});
+}
+
+function renderPatients() {
+const query = (document.getElementById("patientSearch").value || "").trim().toLowerCase();
+const grouped = new Map();
+
+state.appointments.forEach(a => {
+const key = (a.patient || "").trim();
+if (!key) return;
+if (!grouped.has(key)) {
+grouped.set(key, { name: key, count: 0, total: 0, notes: [] });
+}
+const item = grouped.get(key);
+item.count += 1;
+item.total += Number(a.value || 0);
+if (a.notes && a.notes.trim()) {
+item.notes.push(${formatPtDate(a.date)} (${a.time}): ${a.notes.trim()}`);
+}
+});
+
+const list = Array.from(grouped.values()).filter(p => {
+if (!query) return true;
+return p.name.toLowerCase().includes(query) ||
+p.notes.join(" ").toLowerCase().includes(query);
+});
+
+const container = document.getElementById("patientList");
+if (!list.length) {
+container.innerHTML = <div class="patient-card" style="color:var(--muted);"&gt;Nenhum paciente encontrado.&lt;/div>;
+return;
+}
+
+container.innerHTML = list.map(p => &lt;div class="patient-card"&gt; &lt;div&gt; &lt;strong&gt;${escapeHtml(p.name)}</strong>
+<div style="font-size:0.8rem; color:var(--muted);">{formatEur(p.total)}</div>
+</div>
+<button type="button" data-quick-patient="{p.notes.length ? escapeHtml(p.notes.join("\n")) : "Sem anotações registadas."}
+</div>
+</div>
+`).join("");
+
+container.querySelectorAll("[data-quick-patient]").forEach(btn => {
+btn.addEventListener("click", () => {
+openNewModal(toIsoDate(new Date()), "09:30", btn.getAttribute("data-quick-patient"));
+});
+});
+}
+
+function renderFinance(weekAppts) {
+const container = document.getElementById("txList");
+if (!weekAppts.length) {
+container.innerHTML = <div class="tx-row" style="color:var(--muted);"&gt;Sem consultas nesta semana.&lt;/div>;
+return;
+}
+
+container.innerHTML = weekAppts.map(a => {
+const isPaid = a.status === "paid";
+return &lt;div class="tx-row"&gt; &lt;div&gt; &lt;strong&gt;${escapeHtml(a.patient)}</strong>
+<div style="font-size:0.8rem; color:var(--muted);">${formatPtDate(a.date)} às ${a.time} · ${formatEur(a.value)}&lt;/div&gt; &lt;/div&gt; &lt;div style="display:flex; gap:8px; align-items:center;"&gt; &lt;button type="button" data-toggle-pay="${a.id}">
+${isPaid ? "Pago ✓" : "Marcar Pago"} &lt;/button&gt; &lt;button type="button" data-edit-tx="${a.id}">Editar / Notas</button>
+</div>
+</div>
+`;
+}).join("");
+
+container.querySelectorAll("[data-toggle-pay]").forEach(btn => {
+btn.addEventListener("click", async () => {
+const appt = state.appointments.find(x => x.id === btn.getAttribute("data-toggle-pay"));
+if (!appt) return;
+appt.status = appt.status === "paid" ? "pending" : "paid";
+await persistAppointments();
+render();
+});
+});
+
+container.querySelectorAll("[data-edit-tx]").forEach(btn => {
+btn.addEventListener("click", () => openEditModal(btn.getAttribute("data-edit-tx")));
+});
+}
+
+function updatePatientDatalist() {
+const names = Array.from(new Set(state.appointments.map(a => (a.patient || "").trim()).filter(Boolean)));
+document.getElementById("patientDatalist").innerHTML =
+names.map(n => <option value="${escapeAttr(n)}"></option>`).join("");
+}
+
+function fillTimeSelect(selected) {
+const sel = document.getElementById("apptTime");
+sel.innerHTML = TIMES.map(t => <option value="${t}" ${t === selected ? "selected" : ""}&gt;${t}</option>`).join("");
+}
+
+function openNewModal(dateIso, timeStr, patientName = "") {
+document.getElementById("modalTitle").textContent = "Marcar Consulta";
+document.getElementById("apptId").value = "";
+document.getElementById("apptPatient").value = patientName;
+document.getElementById("apptDate").value = dateIso || toIsoDate(new Date());
+fillTimeSelect(timeStr || "09:30");
+document.getElementById("apptValue").value = "45";
+document.getElementById("apptStatus").value = "paid";
+document.getElementById("apptNotes").value = "";
+document.getElementById("btnDeleteAppt").classList.add("hidden");
+document.getElementById("apptModal").classList.add("open");
+}
+
+function openEditModal(id) {
+const appt = state.appointments.find(a => a.id === id);
+if (!appt) return;
+document.getElementById("modalTitle").textContent = "Editar Consulta & Anotações";
+document.getElementById("apptId").value = appt.id;
+document.getElementById("apptPatient").value = appt.patient;
+document.getElementById("apptDate").value = appt.date;
+fillTimeSelect(appt.time);
+document.getElementById("apptValue").value = appt.value;
+document.getElementById("apptStatus").value = appt.status;
+document.getElementById("apptNotes").value = appt.notes || "";
+document.getElementById("btnDeleteAppt").classList.remove("hidden");
+document.getElementById("apptModal").classList.add("open");
+}
+
+function closeModal() {
+document.getElementById("apptModal").classList.remove("open");
+}
+
+function escapeHtml(s) {
+return String(s || "")
+.replace(/&/g, "&")
+.replace(/</g, "<")
+.replace(/>/g, ">")
+.replace(/"/g, """);
+}
+
+function escapeAttr(s) {
+return escapeHtml(s).replace(/'/g, "'");
+}
+
+document.getElementById("btnOpenNew").addEventListener("click", () => openNewModal(toIsoDate(new Date()), "09:30"));
+document.getElementById("btnCancelModal").addEventListener("click", closeModal);
+document.getElementById("apptModal").addEventListener("click", e => {
+if (e.target.id === "apptModal") closeModal();
+});
+
+document.getElementById("apptForm").addEventListener("submit", async e => {
+e.preventDefault();
+const id = document.getElementById("apptId").value;
+const payload = {
+id: id || "appt-" + Date.now(),
+patient: document.getElementById("apptPatient").value.trim(),
+date: document.getElementById("apptDate").value,
+time: document.getElementById("apptTime").value,
+value: parseFloat(document.getElementById("apptValue").value) || 0,
+status: document.getElementById("apptStatus").value,
+notes: document.getElementById("apptNotes").value.trim()
+};
+
+if (id) {
+state.appointments = state.appointments.map(a => a.id === id ? payload : a);
+} else {
+state.appointments.push(payload);
+}
+await persistAppointments();
+closeModal();
+render();
+});
+
+document.getElementById("btnDeleteAppt").addEventListener("click", async () => {
+const id = document.getElementById("apptId").value;
+if (!id) return;
+state.appointments = state.appointments.filter(a => a.id !== id);
+await persistAppointments();
+closeModal();
+render();
+});
+
+document.getElementById("prevWeek").addEventListener("click", () => {
+state.monday.setDate(state.monday.getDate() - 7);
+render();
+});
+
+document.getElementById("nextWeek").addEventListener("click", () => {
+state.monday.setDate(state.monday.getDate() + 7);
+render();
+});
+
+document.getElementById("btnToday").addEventListener("click", () => {
+state.monday = getMonday(new Date());
+render();
+});
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+btn.addEventListener("click", () => {
+const tab = btn.getAttribute("data-tab");
+state.activeTab = tab;
+document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+document.getElementById("view-agenda").classList.toggle("hidden", tab !== "agenda");
+document.getElementById("view-pacientes").classList.toggle("hidden", tab !== "pacientes");
+document.getElementById("view-financeiro").classList.toggle("hidden", tab !== "financeiro");
+});
+});
+
+document.getElementById("patientSearch").addEventListener("input", renderPatients);
+
+document.getElementById("btnExportJson").addEventListener("click", () => {
+const blob = new Blob([JSON.stringify(state.appointments, null, 2)], { type: "application/json" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = consultas-alex-sonsin-${toIsoDate(new Date())}.json`;
+a.click();
+URL.revokeObjectURL(url);
+});
+
+document.getElementById("syncBadge").addEventListener("click", () => {
+document.getElementById("fbDocCode").value = localStorage.getItem(DOC_CODE_KEY) || "alex-sonsin-clinica";
+document.getElementById("syncModal").classList.add("open");
+});
+
+document.getElementById("btnCloseSync").addEventListener("click", () => {
+document.getElementById("syncModal").classList.remove("open");
+});
+
+document.getElementById("btnSaveSync").addEventListener("click", () => {
+const code = document.getElementById("fbDocCode").value.trim() || "alex-sonsin-clinica";
+localStorage.setItem(DOC_CODE_KEY, code);
+document.getElementById("syncModal").classList.remove("open");
+initCloudSync();
+});
+
+render();
+initCloudSync();
+</script>
+</body>
+</html>
